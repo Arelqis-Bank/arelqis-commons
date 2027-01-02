@@ -10,8 +10,8 @@ public class BusinessExceptionTest {
     @Test
     void shouldCreateExceptionWithCodeAndMessage() {
         BusinessException exception = new BusinessException(
-                "BUSINESS_ERROR",
-                "A business rule was violated"
+            new TestErrorCode("BUSINESS_ERROR"),
+            "A business rule was violated"
         );
 
         assertEquals("BUSINESS_ERROR", exception.getCode());
@@ -23,9 +23,9 @@ public class BusinessExceptionTest {
         RuntimeException cause = new RuntimeException("Original error");
 
         BusinessException exception = new BusinessException(
-                "BUSINESS_ERROR",
-                "A business rule was violated",
-                cause
+            new TestErrorCode("BUSINESS_ERROR"),
+            "A business rule was violated",
+            cause
         );
 
         assertEquals(cause, exception.getCause());
@@ -34,16 +34,40 @@ public class BusinessExceptionTest {
     @Test
     void shouldNotAllowBlankCode() {
         assertThrows(
-                IllegalArgumentException.class,
-                () -> new BusinessException(" ", "A business rule was violated")
+            IllegalArgumentException.class,
+            () -> new BusinessException(new TestErrorCode(" "), "A business rule was violated")
         );
     }
 
     @Test
     void shouldNotAllowBlankMessage() {
         assertThrows(
-                IllegalArgumentException.class,
-                () -> new BusinessException("BUSINESS_ERROR", " ")
+            IllegalArgumentException.class,
+            () -> new BusinessException(new TestErrorCode("BUSINESS_ERROR"), " ")
         );
+    }
+
+    @Test
+    void shouldNotAllowNullErrorCode() {
+        assertThrows(
+            NullPointerException.class,
+            () -> new BusinessException(null, "A business rule was violated")
+        );
+    }
+
+    @Test
+    void shouldNotAllowNullCode() {
+        assertThrows(
+            NullPointerException.class,
+            () -> new BusinessException(new TestErrorCode(null), "A business rule was violated")
+        );
+    }
+
+    private record TestErrorCode(String code) implements ErrorCode {
+
+        @Override
+        public String getCode() {
+            return code;
+        }
     }
 }

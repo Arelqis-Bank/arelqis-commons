@@ -9,10 +9,7 @@ class BaseExceptionTest {
 
     @Test
     void shouldCreateExceptionWithCodeAndMessage() {
-        TestException exception = new TestException(
-                "USER_NOT_FOUND",
-                "User not found"
-        );
+        TestException exception = new TestException(new TestErrorCode("USER_NOT_FOUND"), "User not found");
 
         assertEquals("USER_NOT_FOUND", exception.getCode());
         assertEquals("User not found", exception.getMessage());
@@ -20,6 +17,14 @@ class BaseExceptionTest {
 
     @Test
     void shouldNotAllowNullCode() {
+        assertThrows(
+                NullPointerException.class,
+                () -> new TestException(new TestErrorCode(null), "User not found")
+        );
+    }
+
+    @Test
+    void shouldNotAllowNullErrorCode() {
         assertThrows(
                 NullPointerException.class,
                 () -> new TestException(null, "User not found")
@@ -30,7 +35,7 @@ class BaseExceptionTest {
     void shouldNotAllowBlankCode() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new TestException(" ", "User not found")
+                () -> new TestException(new TestErrorCode(" "), "User not found")
         );
     }
 
@@ -38,7 +43,7 @@ class BaseExceptionTest {
     void shouldNotAllowNullMessage() {
         assertThrows(
                 NullPointerException.class,
-                () -> new TestException("USER_NOT_FOUND", null)
+                () -> new TestException(new TestErrorCode("USER_NOT_FOUND"), null)
         );
     }
 
@@ -46,7 +51,7 @@ class BaseExceptionTest {
     void shouldNotAllowBlankMessage() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> new TestException("USER_NOT_FOUND", " ")
+                () -> new TestException(new TestErrorCode("USER_NOT_FOUND"), " ")
         );
     }
 
@@ -56,7 +61,8 @@ class BaseExceptionTest {
                 new RuntimeException("Database connection failed");
 
         TestException exception = new TestException(
-                "USER_CREATION_FAILED",
+                new TestErrorCode(
+                        "USER_CREATION_FAILED"),
                 "Unable to create user",
                 originalCause
         );
@@ -66,14 +72,26 @@ class BaseExceptionTest {
         assertSame(originalCause, exception.getCause());
     }
 
+    private record TestErrorCode(String code) implements ErrorCode {
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+    }
+
     private static class TestException extends BaseException {
 
-        protected TestException(String code, String message) {
-            super(code, message);
+        protected TestException(ErrorCode errorCode, String message) {
+            super(errorCode, message);
         }
 
-        protected TestException(String code, String message, Throwable cause) {
-            super(code, message, cause);
+        protected TestException(
+                ErrorCode errorCode,
+                String message,
+                Throwable cause
+        ) {
+            super(errorCode, message, cause);
         }
     }
 }

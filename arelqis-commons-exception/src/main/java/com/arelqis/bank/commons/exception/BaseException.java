@@ -6,18 +6,14 @@ public abstract class BaseException extends RuntimeException {
 
     private final String code;
 
-    protected BaseException(String code, String message) {
+    protected BaseException(ErrorCode errorCode, String message) {
         super(requireNotBlank(message, "Exception message cannot be blank"));
-        this.code = requireNotBlank(code, "Exception code cannot be blank");
+        this.code = resolveCode(errorCode);
     }
 
-    protected BaseException(String code, String message, Throwable cause) {
+    protected BaseException(ErrorCode errorCode, String message, Throwable cause) {
         super(requireNotBlank(message, "Exception message cannot be blank"), cause);
-        this.code = requireNotBlank(code, "Exception code cannot be blank");
-    }
-
-    public String getCode() {
-        return code;
+        this.code = resolveCode(errorCode);
     }
 
     private static String requireNotBlank(String value, String message) {
@@ -28,5 +24,18 @@ public abstract class BaseException extends RuntimeException {
         }
 
         return value;
+    }
+
+    private static String resolveCode(ErrorCode errorCode) {
+        Objects.requireNonNull(errorCode, "Exception error code cannot be null");
+
+        return requireNotBlank(
+            errorCode.getCode(),
+            "Exception code cannot be blank"
+        );
+    }
+
+    public String getCode() {
+        return code;
     }
 }
